@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pehchaan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:       #FAF8F5;
+      --cream-dark:  #F2EDE6;
+      --orange:      #D85A30;
+      --orange-light:#FAECE7;
+      --orange-mid:  #F0997B;
+      --text-main:   #2C2C2A;
+      --text-muted:  #888780;
+      --text-light:  #B4B2A9;
+      --border:      rgba(44,44,42,0.10);
+      --border-med:  rgba(44,44,42,0.18);
+      --green:       #3B6D11;
+      --green-light: #EAF3DE;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--text-main);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 28px 16px 32px;
+    }
+
+    /* ── Header ── */
+    .header {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 36px; height: 36px;
+      background: var(--orange);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-main);
+      letter-spacing: -0.3px;
+    }
+    .brand-name span { color: var(--orange); }
+    .lang-select {
+      padding: 6px 10px;
+      border: 1px solid var(--border-med);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-family: 'Inter', sans-serif;
+      background: white;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    /* ── Orb ── */
+    .orb-wrap {
+      margin: 8px 0 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .orb-outer {
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: var(--orange-light);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      transition: background 0.4s;
+    }
+    .orb-outer.recording { background: #FAECE7; }
+    .orb-outer.thinking  { background: #F1EFE8; }
+    .orb-outer.done      { background: var(--green-light); }
+
+    .orb-ring {
+      position: absolute; inset: -8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--orange-mid);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .orb-outer.recording .orb-ring {
+      opacity: 1;
+      animation: orbRing 1.4s ease-in-out infinite;
+    }
+    @keyframes orbRing {
+      0%, 100% { transform: scale(1);   opacity: 0.7; }
+      50%       { transform: scale(1.1); opacity: 0.2; }
+    }
+
+    .orb {
+      width: 74px; height: 74px;
+      border-radius: 50%;
+      background: var(--orange);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.15s;
+      border: none;
+      outline: none;
+    }
+    .orb:hover { transform: scale(1.05); }
+    .orb:active { transform: scale(0.96); }
+    .orb.recording { background: #993C1D; }
+    .orb.thinking  { background: #888780; cursor: default; }
+    .orb.done      { background: var(--green); cursor: default; }
+
+    .orb svg { width: 28px; height: 28px; fill: white; }
+    .orb-icon,
+    .wave-bars,
+    .think-dots {
+      pointer-events: none;
+    }
+
+    /* Waveform bars inside orb */
+    .wave-bars {
+      display: none;
+      gap: 3px;
+      align-items: center;
+      height: 28px;
+    }
+    .orb.recording .wave-bars { display: flex; }
+    .orb.recording .orb-icon  { display: none; }
+    .wave-bar {
+      width: 3px;
+      background: white;
+      border-radius: 2px;
+      animation: wave 0.8s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(1) { animation-delay: 0s;    height: 8px; }
+    .wave-bar:nth-child(2) { animation-delay: 0.1s;  height: 18px; }
+    .wave-bar:nth-child(3) { animation-delay: 0.2s;  height: 24px; }
+    .wave-bar:nth-child(4) { animation-delay: 0.3s;  height: 14px; }
+    .wave-bar:nth-child(5) { animation-delay: 0.15s; height: 20px; }
+    .wave-bar:nth-child(6) { animation-delay: 0.25s; height: 10px; }
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.5); opacity: 0.7; }
+      50%       { transform: scaleY(1.2); opacity: 1; }
+    }
+
+    /* Thinking dots */
+    .think-dots {
+      display: none;
+      gap: 5px;
+      align-items: center;
+    }
+    .orb.thinking .think-dots { display: flex; }
+    .orb.thinking .orb-icon   { display: none; }
+    .think-dot {
+      width: 6px; height: 6px;
+      background: white;
+      border-radius: 50%;
+      animation: thinkBounce 1.2s ease-in-out infinite;
+    }
+    .think-dot:nth-child(2) { animation-delay: 0.2s; }
+    .think-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes thinkBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.5; }
+      50%       { transform: translateY(-6px); opacity: 1; }
+    }
+
+    .orb-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    /* ── Progress dots ── */
+    .progress {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .pdot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--cream-dark);
+      transition: background 0.3s, width 0.3s, border-radius 0.3s;
+    }
+    .pdot.active {
+      background: var(--orange);
+      width: 20px;
+      border-radius: 4px;
+    }
+    .pdot.done { background: var(--green); }
+
+    /* ── Conversation ── */
+    .convo-wrap {
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 320px;
+      min-height: 180px;
+      scroll-behavior: smooth;
+    }
+    #chat-box::-webkit-scrollbar { width: 3px; }
+    #chat-box::-webkit-scrollbar-thumb { background: var(--border-med); border-radius: 2px; }
+
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      animation: msgIn 0.2s ease;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .msg.ai {
+      background: var(--orange-light);
+      color: var(--text-main);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      border: 1px solid rgba(216,90,48,0.12);
+    }
+    .msg.usr {
+      background: var(--text-main);
+      color: var(--cream);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.system {
+      align-self: center;
+      background: var(--green-light);
+      color: var(--green);
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-radius: 20px;
+      padding: 5px 14px;
+      border: 1px solid #C0DD97;
+      max-width: 92%;
+      text-align: center;
+    }
+
+    /* ── Result bar ── */
+    .result-bar {
+      display: none;
+      padding: 12px 16px;
+      background: var(--green-light);
+      border-top: 1px solid #C0DD97;
+      text-align: center;
+    }
+    .result-bar a {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    .summary-card {
+      display: none;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: #fffdf9;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .summary-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    .summary-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .summary-row {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: white;
+      border: 1px solid var(--border);
+    }
+    .summary-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .summary-value {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+    .summary-input,
+    .summary-textarea {
+      width: 100%;
+      border: 1px solid var(--border-med);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--text-main);
+      background: white;
+    }
+    .summary-textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+    .summary-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .summary-btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .summary-btn.primary {
+      background: var(--orange);
+      color: white;
+    }
+    .summary-btn.secondary {
+      background: var(--cream-dark);
+      color: var(--text-main);
+    }
+    .summary-help {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    /* ── Footer hint ── */
+    .hint {
+      margin-top: 18px;
+      font-size: 0.75rem;
+      color: var(--text-light);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header" style="max-width:480px;width:100%;">
+    <div class="brand">
+      <div class="brand-mark">🎙</div>
+      <div class="brand-name">Peh<span>chaan</span></div>
+    </div>
+    <select class="lang-select" id="lang-select">
+      <option value="hi-IN">हिंदी</option>
+      <option value="te-IN">తెలుగు</option>
+      <option value="kn-IN">ಕನ್ನಡ</option>
+    </select>
+  </div>
+
+  <div class="orb-wrap">
+    <div class="orb-outer" id="orb-outer">
+      <div class="orb-ring"></div>
+      <button class="orb" id="orb" type="button" aria-label="Tap to speak">
+        <div class="orb-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 1a4 4 0 0 1 4 4v7a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm-1.5 3.5v7a1.5 1.5 0 0 0 3 0v-7a1.5 1.5 0 0 0-3 0zM8 11a1 1 0 0 1 1 1 3 3 0 0 0 6 0 1 1 0 1 1 2 0 5 5 0 0 1-4 4.9V19h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.1A5 5 0 0 1 7 12a1 1 0 0 1 1-1z"/>
+          </svg>
+        </div>
+        <div class="wave-bars">
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+        </div>
+        <div class="think-dots">
+          <div class="think-dot"></div>
+          <div class="think-dot"></div>
+          <div class="think-dot"></div>
+        </div>
+      </button>
+    </div>
+    <div class="orb-label" id="orb-label">Loading...</div>
+  </div>
+
+  <div class="progress">
+    <div class="pdot active" id="pd0"></div>
+    <div class="pdot" id="pd1"></div>
+    <div class="pdot" id="pd2"></div>
+    <div class="pdot" id="pd3"></div>
+    <div class="pdot" id="pd4"></div>
+    <div class="pdot" id="pd5"></div>
+    <div class="pdot" id="pd6"></div>
+  </div>
+
+  <div class="convo-wrap">
+    <div id="chat-box"></div>
+    <div class="summary-card" id="summary-card">
+      <div class="summary-title">Review business details</div>
+      <div class="summary-grid" id="summary-grid"></div>
+      <p class="summary-help" id="summary-help">Review the details below. You can edit them before generating the website.</p>
+      <div class="summary-actions">
+        <button class="summary-btn secondary" id="edit-details-btn" type="button">Edit Details</button>
+        <button class="summary-btn primary" id="confirm-details-btn" type="button">Confirm & Build</button>
+      </div>
+    </div>
+    <div class="result-bar" id="result-bar">
+      <a href="/output/index.html" target="_blank">✦ Apni website dekhein →</a>
+    </div>
+  </div>
+
+  <p class="hint" id="hint">Tap the orb to start speaking</p>
+
+  <script src="app.js"></script>
+</body>
+</html>
