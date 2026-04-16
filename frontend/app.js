@@ -1,5 +1,5 @@
 let sessionId         = createSessionId();
-const API             = window.location.origin;
+const API             = '';
 
 let mediaRecorder    = null;
 let audioChunks      = [];
@@ -71,7 +71,7 @@ async function postJson(endpoint, payload) {
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const res = await fetch(`${API}${endpoint}`, {
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,
@@ -99,7 +99,7 @@ async function postForm(endpoint, formData) {
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const res = await fetch(`${API}${endpoint}`, {
+    const res = await fetch(endpoint, {
       method: 'POST',
       body: formData,
       signal: controller.signal

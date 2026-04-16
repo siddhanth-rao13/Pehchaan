@@ -11,7 +11,8 @@ const { generateSite } = require('./generator');
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, '../frontend')));
 app.use('/output', express.static(path.join(__dirname, '../output')));
 app.get('/', (req, res) => {
@@ -123,12 +124,17 @@ const log = {
 };
 // ──────────────────────────────────────────────────────────
 
+if (!process.env.GROQ_API_KEY) {
+  console.warn('Missing GROQ_API_KEY');
+}
+
 app.get('/health', (req, res) => {
   log.ok('Health check ping');
   res.json({ status: 'Pehchaan is running!' });
 });
 
 app.post('/transcribe', upload.single('audio'), async (req, res) => {
+  console.log('POST /transcribe hit');
   const lang = normalizeLanguage(req.body.language);
   log.info(`Transcribe request — language: ${lang}`);
 
@@ -159,6 +165,7 @@ app.post('/transcribe', upload.single('audio'), async (req, res) => {
 });
 
 app.post('/chat', async (req, res) => {
+  console.log('POST /chat hit');
   const sessionId = sanitizeSessionId(normalizeText(req.body.sessionId, 80));
   const userMessage = req.body.userMessage === '__START__'
     ? '__START__'
@@ -219,6 +226,7 @@ app.post('/chat', async (req, res) => {
 });
 
 app.post('/generate-site', async (req, res) => {
+  console.log('POST /generate-site hit');
   const sessionId = sanitizeSessionId(normalizeText(req.body.sessionId, 80));
   const rawBusinessData = req.body.businessData;
 
@@ -261,23 +269,12 @@ app.post('/generate-site', async (req, res) => {
     });
   } catch (e) {
     log.error(`Site generation failed: ${e.message}`);
-    res.status(500).json({ error: e.message });
+    res.status(500).json({ error: e.message || 'Something went wrong' });
   }
 });
 
-if (require.main === module) {
-  const PORT = process.env.PORT || 3001;
-  app.listen(PORT, () => {
-    console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('  🎙️  Pehchaan Server');
-    console.log(`  🚀  http://localhost:${PORT}`);
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
-  });
-}
-
-module.exports = { app };
-
 app.post('/revise-business-data', async (req, res) => {
+  console.log('POST /revise-business-data hit');
   const sessionId = sanitizeSessionId(normalizeText(req.body.sessionId, 80));
   const userMessage = normalizeText(req.body.userMessage);
   const language = normalizeLanguage(req.body.language);
@@ -299,7 +296,7 @@ app.post('/revise-business-data', async (req, res) => {
     res.json({ reply, businessData: session.businessData });
   } catch (e) {
     log.error(`Business data revision failed: ${e.message}`);
-    res.status(500).json({ error: e.message });
+    res.status(500).json({ error: e.message || 'Something went wrong' });
   }
 });
 
@@ -318,7 +315,7 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
-  const PORT = 3001;
+  const PORT = process.env.PORT || 3001;
   app.listen(PORT, () => {
     console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('  🎙️  Pehchaan Server');
